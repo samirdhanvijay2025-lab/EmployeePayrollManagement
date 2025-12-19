@@ -1,0 +1,46 @@
+package com.example.EmployeePayrollManagement.exception;
+
+
+import java.time.LocalDateTime;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+
+import jakarta.validation.ConstraintViolationException;
+ 
+@RestControllerAdvice
+public class HandleEmployeeNotFound {
+ 
+	@ExceptionHandler({ResourceNotFoundException.class})
+	@ResponseStatus(HttpStatus.NOT_FOUND)
+	public GlobalError handleResourceNotFound(Exception ex, WebRequest wB) {
+		 GlobalError  errorData = new  GlobalError (
+				LocalDateTime.now(),ex.getMessage(),
+				wB.getDescription(false),"EMPLOYEE NOT FOUND");
+		return errorData;
+	}
+	
+//	@ExceptionHandler({InternalServerError.class, IllegalArgumentException.class, ConstraintViolationException.class})
+//	@ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+//	public GlobalError handleInternal(Exception ex, WebRequest wB) {
+//		 GlobalError  errorData = new  GlobalError (
+//				LocalDateTime.now(),ex.getMessage(),
+//				wB.getDescription(false),"EMPLOYEE NOT FOUND - InteRNal Error");
+//		return errorData;
+//	}
+	
+	@ExceptionHandler({InternalServerError.class, IllegalArgumentException.class, ConstraintViolationException.class})
+	@ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+	public String  handleInternal(Exception ex, WebRequest wB) {
+//		 GlobalError  errorData = new  GlobalError (
+//				LocalDateTime.now(),ex.getMessage(),
+//				wB.getDescription(false),"EMPLOYEE NOT FOUND - InteRNal Error");
+		return "Voilation occured Type - ConstraintViolationException";
+	}
+}
+
+
+ 
