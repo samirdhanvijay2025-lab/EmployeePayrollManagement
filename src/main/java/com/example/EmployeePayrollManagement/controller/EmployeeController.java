@@ -2,6 +2,7 @@ package com.example.EmployeePayrollManagement.controller;
 
 import java.util.List;
 
+import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,7 +17,6 @@ import com.example.EmployeePayrollManagement.dto.BonusCalculationDTO;
 import com.example.EmployeePayrollManagement.dto.EmployeeCreateRequestDTO;
 import com.example.EmployeePayrollManagement.dto.EmployeeResponseDTO;
 import com.example.EmployeePayrollManagement.dto.SalaryBreakdownDTO;
-import com.example.EmployeePayrollManagement.exception.BadRequestException;
 import com.example.EmployeePayrollManagement.exception.ResourceNotFoundException;
 import com.example.EmployeePayrollManagement.service.EmployeeService;
 
@@ -43,11 +43,8 @@ public class EmployeeController {
 	}
 	
 	@GetMapping("/employees")
-	public ResponseEntity<List<EmployeeResponseDTO>> getAll() throws BadRequestException{
+	public ResponseEntity<List<EmployeeResponseDTO>> getAll() throws  ResourceNotFoundException{
 		List<EmployeeResponseDTO> emp = employeeService.getAllEmployee();
-		if(emp == null) {
-			throw new BadRequestException("EmployeeResponseDTO is empty");
-		}
 	
 		return new ResponseEntity<List<EmployeeResponseDTO>>(emp, HttpStatus.OK);
 	}
@@ -71,7 +68,7 @@ public class EmployeeController {
 	}
 	
 	@DeleteMapping("/employee/{id}")
-	public ResponseEntity<EmployeeResponseDTO> deleteById(@PathVariable Long id){
+	public ResponseEntity<EmployeeResponseDTO> deleteById(@PathVariable Long id) throws ResourceNotFoundException{
 		employeeService.deleteById(id);
 		return ResponseEntity.noContent().build();
 	}

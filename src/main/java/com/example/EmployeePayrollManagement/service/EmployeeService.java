@@ -78,7 +78,7 @@ public class EmployeeService {
 		return view;
 	}
 
-	public List<EmployeeResponseDTO> getAllEmployee() {
+	public List<EmployeeResponseDTO> getAllEmployee() throws ResourceNotFoundException {
 
 		Iterable<Employee> emp = employeeRepository.findAll();
 
@@ -101,6 +101,9 @@ public class EmployeeService {
 ////			listdto.add(todto);
 //		}
 
+		if(listdto ==null) {
+			throw new ResourceNotFoundException("No Data Available");
+		}
 		return listdto;
 	}
 
@@ -150,14 +153,20 @@ public class EmployeeService {
 		return employeeMapStruct.toCreateDto(employee);
 	}
 
-	public void deleteById(Long id) {
+	public void deleteById(Long id) throws ResourceNotFoundException {
+		Employee employee = employeeRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Id: " + id + "not found/present!"));
+		
 		employeeRepository.deleteById(id);
 	}
 
 	public SalaryBreakdownDTO salaryBreakDown(Long id) throws ResourceNotFoundException {
-		Employee emp = employeeRepository.findById(id).orElse(null);
-		if (emp == null)
-			throw new ResourceNotFoundException("Id: " + id + "not found/present!");
+//		Employee emp = employeeRepository.findById(id).orElse(null);
+//		if (emp == null)
+//			throw new ResourceNotFoundException("Id: " + id + "not found/present!");
+		
+		Employee emp = employeeRepository.findById(id).orElseThrow(() ->new ResourceNotFoundException("Id: " + id + "not found/present!"));
+//	
 
 		double salary = emp.getBasicSalary();
 
@@ -177,9 +186,12 @@ public class EmployeeService {
 	}
 
 	public BonusCalculationDTO calculateBonus(Long id) throws ResourceNotFoundException {
-		Employee emp = employeeRepository.findById(id).orElse(null);
-		if (emp == null)
-			throw new ResourceNotFoundException("Id: " + id + "not found/present!");
+//		Employee emp = employeeRepository.findById(id).orElse(null);
+//		if (emp == null)
+//			throw new ResourceNotFoundException("Id: " + id + "not found/present!");
+		Employee emp = employeeRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("No such id"));
+
+		
 
 		int exp = emp.getExperienceYear();
 		double bonus = 0;
