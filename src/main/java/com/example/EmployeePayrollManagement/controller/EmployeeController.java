@@ -1,6 +1,8 @@
 package com.example.EmployeePayrollManagement.controller;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
@@ -41,6 +43,30 @@ public class EmployeeController {
 		
 		return new ResponseEntity<EmployeeResponseDTO>(emp, HttpStatus.CREATED);
 	}
+	
+	
+	@PostMapping("/employees/list")
+	public ResponseEntity<List<EmployeeResponseDTO>> createEmployees(@Valid @RequestBody List<EmployeeCreateRequestDTO> e) throws ResourceNotFoundException, BadRequestException{
+		List<EmployeeResponseDTO> emp = employeeService.createEmployees(e);
+		if(emp==null) {
+			throw new BadRequestException("EmployeeResponseDTO is empty");
+		}
+		
+		return new ResponseEntity<List<EmployeeResponseDTO>>(emp, HttpStatus.CREATED);
+	}
+	
+
+	
+	@PostMapping("/employees/map")
+	public ResponseEntity<Map<String,EmployeeResponseDTO>> createEmployeesMap( @RequestBody Map<String,@Valid EmployeeCreateRequestDTO> e) throws ResourceNotFoundException, BadRequestException{
+		Map<String, EmployeeResponseDTO> emp = employeeService.createEmployeesMap(e);
+		if(emp==null) {
+			throw new BadRequestException("EmployeeResponseDTO is empty");
+		}
+		return new ResponseEntity<Map<String, EmployeeResponseDTO>>(emp, HttpStatus.CREATED);
+	}
+	
+	
 	
 	@GetMapping("/employees")
 	public ResponseEntity<List<EmployeeResponseDTO>> getAll() throws  ResourceNotFoundException{

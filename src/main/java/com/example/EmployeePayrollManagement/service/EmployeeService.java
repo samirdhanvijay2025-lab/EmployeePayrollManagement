@@ -1,7 +1,11 @@
 package com.example.EmployeePayrollManagement.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,6 +82,48 @@ public class EmployeeService {
 		return view;
 	}
 
+	public List<EmployeeResponseDTO> createEmployees(List<EmployeeCreateRequestDTO> employeeDto)
+			throws ResourceNotFoundException {
+
+		List<Employee> employee = new ArrayList<>();
+		List<Employee> saved = new ArrayList<>();
+		List<EmployeeResponseDTO> toview = new ArrayList<>();
+		for (EmployeeCreateRequestDTO emp : employeeDto) {
+			Employee e = employeeMapStruct.toEntity(emp);
+			Employee save = new Employee();
+
+			e.validate();
+
+			employee.add(e);
+			save = employeeRepository.save(e);
+			saved.add(save);
+			EmployeeResponseDTO response = employeeMapStruct.toCreateDto(save);
+			toview.add(response);
+		}
+		return toview;
+	}
+
+	
+	public Map<String, EmployeeResponseDTO> createEmployeesMap(Map<String, EmployeeCreateRequestDTO> employeeDto)
+			throws ResourceNotFoundException {
+		Map<String, EmployeeResponseDTO> responses = new HashMap<>();
+
+		for (Map.Entry<String, EmployeeCreateRequestDTO> entry : employeeDto.entrySet()) {
+			String key = entry.getKey(); // to get key 
+			EmployeeCreateRequestDTO dto = entry.getValue(); // to store in object of EmployeeCreateRequestDTO
+
+			Employee entity = employeeMapStruct.toEntity(dto);
+			entity.validate();
+
+			Employee saved = employeeRepository.save(entity);
+
+			EmployeeResponseDTO resp = employeeMapStruct.toCreateDto(saved);
+			
+			responses.put(key, resp);
+		}
+		return responses;
+	}
+
 	public List<EmployeeResponseDTO> getAllEmployee() throws ResourceNotFoundException {
 
 		Iterable<Employee> emp = employeeRepository.findAll();
@@ -101,7 +147,7 @@ public class EmployeeService {
 ////			listdto.add(todto);
 //		}
 
-		if(listdto ==null) {
+		if (listdto == null) {
 			throw new ResourceNotFoundException("No Data Available");
 		}
 		return listdto;
@@ -156,7 +202,7 @@ public class EmployeeService {
 	public void deleteById(Long id) throws ResourceNotFoundException {
 		Employee employee = employeeRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Id: " + id + "not found/present!"));
-		
+
 		employeeRepository.deleteById(id);
 	}
 
@@ -164,8 +210,9 @@ public class EmployeeService {
 //		Employee emp = employeeRepository.findById(id).orElse(null);
 //		if (emp == null)
 //			throw new ResourceNotFoundException("Id: " + id + "not found/present!");
-		
-		Employee emp = employeeRepository.findById(id).orElseThrow(() ->new ResourceNotFoundException("Id: " + id + "not found/present!"));
+
+		Employee emp = employeeRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Id: " + id + "not found/present!"));
 //	
 
 		double salary = emp.getBasicSalary();
@@ -190,8 +237,6 @@ public class EmployeeService {
 //		if (emp == null)
 //			throw new ResourceNotFoundException("Id: " + id + "not found/present!");
 		Employee emp = employeeRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("No such id"));
-
-		
 
 		int exp = emp.getExperienceYear();
 		double bonus = 0;

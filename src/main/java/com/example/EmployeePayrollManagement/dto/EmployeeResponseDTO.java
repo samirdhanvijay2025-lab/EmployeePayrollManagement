@@ -23,4 +23,7 @@ public class EmployeeResponseDTO {
 	double basicSalary;
 
 	Integer experienceYear;
+	
+	//for map
+	private String externalCode;
 }
