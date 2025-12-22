@@ -44,7 +44,7 @@ public class Employee {
 	
 	public void validate() {
         // name must not be null/blank
-        if (name == null || name.trim().isEmpty()) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Employee name must not be null or blank.");
         }
 

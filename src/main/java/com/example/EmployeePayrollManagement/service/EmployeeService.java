@@ -2,14 +2,13 @@ package com.example.EmployeePayrollManagement.service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpServerErrorException.InternalServerError;
 
 import com.example.EmployeePayrollManagement.dto.BonusCalculationDTO;
 import com.example.EmployeePayrollManagement.dto.EmployeeCreateRequestDTO;
@@ -38,21 +37,21 @@ public class EmployeeService {
 		this.employeeRepository = employeeRepository;
 	}
 
-	public EmployeeResponseDTO createEmployee(EmployeeCreateRequestDTO employeeDto) throws ResourceNotFoundException {
+	public EmployeeResponseDTO createEmployee(EmployeeCreateRequestDTO employeeDto) throws  ResourceNotFoundException {
 		employeeDto.validate();
 		// if(employee == null) {throw new
 		// ResourceNotFoundException("EmployeeCreateRequestDTO is empty");}
 
 		// Employee emp = new Employee();
 
-		// for model mapper
+//		 for model mapper
 //		Employee emp = modelMapper.map(employeeDto, Employee.class);
-
+//
 		// for Mapper class
-//		Employee emp = EmployeeDtoMapper.toEntity(employeeDto);
+		Employee emp = EmployeeDtoMapper.toEntity(employeeDto);
 
 		// for map Struct
-		Employee emp = employeeMapStruct.toEntity(employeeDto);
+//		Employee emp = employeeMapStruct.toEntity(employeeDto);
 
 		// using getter and setter
 //		emp.setName(employee.getName());
@@ -61,7 +60,7 @@ public class EmployeeService {
 //		emp.setBasicSalary(employee.getBasicSalary());
 //		
 
-		Employee savedEmployee = employeeRepository.save(emp);
+		Employee savedEmployee = employeeRepository.save(emp); 
 
 		// fro mapper class
 		EmployeeResponseDTO view = EmployeeDtoMapper.toDto(savedEmployee);
@@ -89,10 +88,11 @@ public class EmployeeService {
 		List<Employee> saved = new ArrayList<>();
 		List<EmployeeResponseDTO> toview = new ArrayList<>();
 		for (EmployeeCreateRequestDTO emp : employeeDto) {
-			Employee e = employeeMapStruct.toEntity(emp);
+//			Employee e = employeeMapStruct.toEntity(emp);
+			Employee e = EmployeeDtoMapper.toEntity(emp);
+			e.validate();
 			Employee save = new Employee();
 
-			e.validate();
 
 			employee.add(e);
 			save = employeeRepository.save(e);
@@ -184,7 +184,7 @@ public class EmployeeService {
 //		employee.setExperienceYear(emp.getExperienceYear());
 
 		// using mapStruct
-		employee = employeeMapStruct.toEntity(emp);
+//		employee = employeeMapStruct.toEntity(emp);
 
 //		EmployeeResponseDTO employees  = new EmployeeResponseDTO(employee.getId(), 
 //				employee.getName(), 
@@ -194,6 +194,7 @@ public class EmployeeService {
 //	 	EmployeeResponseDTO employees = employeeMapStruct.toCreateDto(employee);
 
 		employeeMapStruct.updateEntityFromDto(emp, employee);
+//		Employee saved  = employeeRepository.save(employee);
 		employee.setId(id);
 
 		return employeeMapStruct.toCreateDto(employee);

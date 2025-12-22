@@ -24,6 +24,6 @@ public class EmployeeResponseDTO {
 
 	Integer experienceYear;
 	
-	//for map
-	private String externalCode;
+//	//for map
+//	private String externalCode;
 }

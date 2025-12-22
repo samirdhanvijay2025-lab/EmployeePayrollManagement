@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.HttpServerErrorException.InternalServerError;
 
 import com.example.EmployeePayrollManagement.dto.BonusCalculationDTO;
 import com.example.EmployeePayrollManagement.dto.EmployeeCreateRequestDTO;
@@ -35,7 +36,7 @@ public class EmployeeController {
 	}
 	
 	@PostMapping("/employees")
-	public ResponseEntity<EmployeeResponseDTO> createEmployee(@Valid @RequestBody EmployeeCreateRequestDTO e) throws ResourceNotFoundException, BadRequestException{
+	public ResponseEntity<EmployeeResponseDTO> createEmployee(@Valid @RequestBody EmployeeCreateRequestDTO e) throws InternalServerError,ResourceNotFoundException, BadRequestException{
 		EmployeeResponseDTO emp = employeeService.createEmployee(e);
 		if(emp==null) {
 			throw new BadRequestException("EmployeeResponseDTO is empty");
@@ -76,7 +77,11 @@ public class EmployeeController {
 	}
 
 	@GetMapping("/employee/{id}")
-	public ResponseEntity<EmployeeResponseDTO> getById(@PathVariable Long id) throws ResourceNotFoundException, BadRequestException{
+	public ResponseEntity<EmployeeResponseDTO> getById(@Valid @PathVariable Long id) throws   ResourceNotFoundException, BadRequestException{
+		
+		if(id == null || id <0) {
+			throw new BadRequestException("Id is empty");
+		}
 		EmployeeResponseDTO emp = employeeService.getById(id);
 		if(emp == null) {
 			throw new BadRequestException("EmployeeResponseDTO is empty");
@@ -87,6 +92,9 @@ public class EmployeeController {
 	@PutMapping("/employee/{id}")
 	public ResponseEntity<EmployeeResponseDTO> updateEmployee(@PathVariable Long id, @RequestBody EmployeeCreateRequestDTO emp1) throws ResourceNotFoundException, BadRequestException{
 		EmployeeResponseDTO emp = employeeService.updateEmployee(id, emp1);
+		if(id == null || id <0) {
+			throw new BadRequestException("Id is empty");
+		}
 		if(emp == null) {
 			throw new BadRequestException("EmployeeResponseDTO is empty");
 		}
